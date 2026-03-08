@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#007AFF">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiMwMDdBRkYiLz4KPHBhdGggZD0iTTEyOCA4MEMxMjggNzIgMTM2IDY0IDE0NCA2NEgxNjRDMTcyIDY0IDE4MCA3MiAxODAgODBWMTEyQzE4MCAxMjAgMTcyIDEyOCAxNjQgMTI4SDE0NEMxMzYgMTI4IDEyOCAxMjAgMTI4IDExMloiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iOCIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNMTEyIDE0NEMxMjAgMTQ0IDEyOCAxNTIgMTI4IDE2MEgxNjRDMTY0IDE2OCAxNTYgMTc2IDE0OCAxNzZIMTI4QzEyMCAxNzYgMTEyIDE2OCAxMTIgMTYwVjE0NFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iOCIgZmlsbD0ibm9uZSIvPgo8Y2lyY2xlIGN4PSI5NiIgY3k9IjEyOCIgcj0iOCIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTgwIDgwSDY0VjY0SDgwVjgwWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTgwIDEyOEg2NFYxMTJIODBWMTI4WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTgwIDE3Nkg2NFYxNjBIODBWMTc2WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cg==">
+    <title>思维分类器 - 工作原型</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
+    <style>
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes slideUp {
+          from { transform: translateY(100%); }
+          to { transform: translateY(0); }
+        }
+        .animate-slide-up { animation: slideUp 0.3s ease-out forwards; }
+
+        .ios-blur {
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+        }
+
+        .keyboard-transition {
+          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes reminderFadeOut {
+          from { opacity: 1; transform: scale(1); }
+          to { opacity: 0; transform: scale(0.9); }
+        }
+
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+
+        .spinner {
+          width: 48px;
+          height: 48px;
+          border: 4px solid #E5E7EB;
+          border-top: 4px solid #3B82F6;
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+          margin: 0 auto 24px;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 flex items-center justify-center min-h-screen font-sans">
+    <!-- 手机外壳 -->
+    <div class="flex-shrink-0 w-[375px] h-[812px] bg-white rounded-[3rem] shadow-2xl border-[8px] border-black relative overflow-hidden" id="phone">
+
+            <!-- 状态栏 -->
+            <div class="h-11 px-8 flex justify-end items-center text-sm font-semibold">
+            </div>
+
+        <!-- 应用内容区域 -->
+        <div id="app-content" class="h-[733px] relative">
+            <!-- 初始界面 -->
+            <div id="initial-screen" class="screen absolute inset-0">
+                <div class="h-14 px-6 flex items-center justify-between border-b border-gray-100">
+                    <button class="text-xl font-bold" onclick="showHistory()">☰</button>
+                    <h1 class="text-xl font-bold">你现在在想什么？</h1>
+                    <div class="w-6"></div>
+                </div>
+                <div class="h-[619px] overflow-y-auto px-5 py-4 space-y-6">
+                    <div class="bg-gray-100 rounded-xl px-4 py-3 flex items-center space-x-3 text-gray-400">
+                        <span class="iconify text-lg" data-icon="lucide:search"></span>
+                        <span>搜索框 |</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col cursor-pointer hover:bg-gray-100 transition-colors" onclick="selectCategory('shopping')">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-2xl">🛒</span>
+                                    <span class="text-sm font-medium">购物</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1" id="shopping-items"></div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col cursor-pointer hover:bg-gray-100 transition-colors" onclick="selectCategory('cleaning')">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-2xl">🧹</span>
+                                    <span class="text-sm font-medium">清洁</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1" id="cleaning-items"></div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col cursor-pointer hover:bg-gray-100 transition-colors" onclick="selectCategory('work')">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-2xl">💼</span>
+                                    <span class="text-sm font-medium">工作</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1" id="work-items"></div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col cursor-pointer hover:bg-gray-100 transition-colors" onclick="selectCategory('study')">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-2xl">📚</span>
+                                    <span class="text-sm font-medium">学习</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1" id="study-items"></div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col cursor-pointer hover:bg-gray-100 transition-colors" onclick="selectCategory('entertainment')">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-2xl">🎮</span>
+                                    <span class="text-sm font-medium">娱乐</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1" id="entertainment-items"></div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col cursor-pointer hover:bg-gray-100 transition-colors" onclick="selectCategory('health')">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-2xl">🏥</span>
+                                    <span class="text-sm font-medium">健康/护理</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1" id="health-items"></div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col cursor-pointer hover:bg-gray-100 transition-colors" onclick="selectCategory('creative')">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-2xl">💡</span>
+                                    <span class="text-sm font-medium">奇思妙想</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1" id="creative-items"></div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col cursor-pointer hover:bg-gray-100 transition-colors" onclick="selectCategory('todo')">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                            <span class="text-2xl">🗓️</span>
+                            <span class="text-sm font-medium">行程/待办</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1" id="todo-items"></div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col cursor-pointer hover:bg-gray-100 transition-colors" onclick="selectCategory('social')">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-2xl">👥</span>
+                                    <span class="text-sm font-medium">社交</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1" id="social-items"></div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col cursor-pointer hover:bg-gray-100 transition-colors" onclick="selectCategory('finance')">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-2xl">💰</span>
+                                    <span class="text-sm font-medium">财务</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1" id="finance-items"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 w-full h-[80px] bg-white border-t border-gray-100 px-5 flex items-center">
+                    <div class="w-full border-2 border-black rounded-lg p-3 text-gray-500 flex items-center justify-between">
+                        <input id="main-input" type="text" placeholder="请输入内容..." class="flex-1 outline-none" onfocus="startInput()" onkeypress="handleKeyPress(event)"/>
+                        <span class="iconify" data-icon="lucide:mic"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 输入中界面 -->
+            <div id="inputting-screen" class="screen absolute inset-0 hidden">
+                <div class="px-5 transition-all duration-300 pt-32">
+                    <div class="w-full border-2 border-blue-500 rounded-lg p-3 bg-blue-50 ring-4 ring-blue-100 flex items-center">
+                        <span id="inputting-text" class="font-medium flex-1"></span>
+                        <span class="w-0.5 h-5 bg-blue-500 ml-1 animate-pulse"></span>
+                    </div>
+                    <div class="text-center mt-4 space-y-3">
+                        <p class="text-xs text-gray-500">正在准备提交...</p>
+                        <div class="flex space-x-3 justify-center">
+                            <button class="bg-gray-500 text-white px-4 py-2 rounded-lg font-medium text-sm" onclick="goBackToInitial()">返回</button>
+                            <button class="bg-blue-500 text-white px-4 py-2 rounded-lg font-medium text-sm" onclick="completeInput()">立即提交</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 w-full bg-gray-200 p-1 animate-slide-up">
+                    <div class="w-full h-auto bg-gray-100 rounded-t-3xl">
+                        <div class="absolute inset-0 flex flex-col p-2 space-y-2">
+                            <div class="grid grid-cols-10 gap-1 mt-4">
+                                <div class="col-span-1 h-10 bg-white rounded shadow-sm text-xs flex items-center justify-center font-bold">Q</div>
+                                <div class="col-span-1 h-10 bg-white rounded shadow-sm text-xs flex items-center justify-center font-bold">W</div>
+                                <div class="col-span-1 h-10 bg-white rounded shadow-sm text-xs flex items-center justify-center font-bold">E</div>
+                                <div class="col-span-7 h-10"></div>
+                            </div>
+                            <div class="w-full flex justify-center py-2">
+                                <div class="w-32 h-1.5 bg-gray-400 rounded-full opacity-50"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- 搜索中界面 -->
+            <div id="searching-screen" class="screen absolute inset-0 hidden">
+                <div class="px-5 py-2">
+                    <div class="bg-blue-50 border-2 border-blue-500 rounded-xl px-4 py-3 flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <span class="iconify text-lg text-blue-500" data-icon="lucide:search"></span>
+                            <span class="text-blue-900">关键词搜索|</span>
+                        </div>
+                        <button class="text-sm text-blue-500 font-semibold" onclick="goBackToInitial()">取消</button>
+                    </div>
+                </div>
+                <div class="px-6 py-4 space-y-4">
+                    <div class="flex items-center justify-between"><h3 class="font-bold">历史搜索</h3><span class="iconify text-gray-400" data-icon="lucide:trash-2"></span></div>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-gray-100 px-3 py-1.5 rounded-full text-xs">界面设计</span>
+                        <span class="bg-gray-100 px-3 py-1.5 rounded-full text-xs">交互草图</span>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 w-full bg-gray-100 h-[300px] border-t border-gray-300 shadow-[0_-5px_20px_rgba(0,0,0,0.05)]">
+                    <div class="p-2 space-y-2">
+                        <div class="grid grid-cols-10 gap-1.5 pt-4 px-1">
+                            <div class="h-11 bg-white rounded shadow flex items-center justify-center font-medium">Q</div>
+                            <div class="h-11 bg-white rounded shadow flex items-center justify-center font-medium">W</div>
+                            <div class="h-11 bg-white rounded shadow flex items-center justify-center font-medium">E</div>
+                            <div class="h-11 bg-white rounded shadow flex items-center justify-center font-medium">R</div>
+                            <div class="h-11 bg-white rounded shadow flex items-center justify-center font-medium">T</div>
+                            <div class="h-11 bg-white rounded shadow flex items-center justify-center font-medium">Y</div>
+                            <div class="h-11 bg-white rounded shadow flex items-center justify-center font-medium">U</div>
+                            <div class="h-11 bg-white rounded shadow flex items-center justify-center font-medium">I</div>
+                            <div class="h-11 bg-white rounded shadow flex items-center justify-center font-medium">O</div>
+                            <div class="h-11 bg-white rounded shadow flex items-center justify-center font-medium">P</div>
+                        </div>
+                        <div class="grid grid-cols-12 gap-1.5 px-6">
+                            <div class="col-span-12 h-11 bg-blue-500 rounded shadow text-white flex items-center justify-center font-bold">搜索</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 搜索后界面 -->
+            <div id="results-screen" class="screen absolute inset-0 hidden">
+                <div class="bg-white px-6 py-4 flex items-center justify-between border-b border-gray-200">
+                    <div class="flex items-center space-x-2">
+                        <span class="p-1.5 bg-blue-100 rounded-lg"><span class="iconify text-blue-600" data-icon="lucide:layers"></span></span>
+                        <span class="font-bold text-lg" id="results-title">搜索后界面</span>
+                    </div>
+                </div>
+                <!-- 返回按钮 -->
+                <div class="px-6 py-2">
+                    <button class="text-blue-500 text-sm font-medium" onclick="goBackToInitial()">← 返回</button>
+                </div>
+                <div class="p-4 space-y-3" id="results-list">
+                    <!-- 结果会动态生成 -->
+                </div>
+                <div class="absolute bottom-0 w-full h-[80px] bg-white/80 ios-blur border-t border-gray-200 flex justify-around items-center px-6">
+                    <div class="flex flex-col items-center space-y-1 text-blue-500">
+                        <span class="iconify text-2xl" data-icon="lucide:home"></span>
+                        <span class="text-[10px] font-medium">初始</span>
+                    </div>
+                    <div class="flex flex-col items-center space-y-1 text-gray-400">
+                        <span class="iconify text-2xl" data-icon="lucide:search"></span>
+                        <span class="text-[10px] font-medium">搜索</span>
+                    </div>
+                    <div class="flex flex-col items-center space-y-1 text-gray-400">
+                        <span class="iconify text-2xl" data-icon="lucide:user"></span>
+                        <span class="text-[10px] font-medium">我的</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分类详情界面 -->
+            <div id="category-screen" class="screen absolute inset-0 hidden">
+                <div class="h-14 px-6 flex items-center justify-between border-b border-gray-100">
+                    <button class="text-xl" onclick="hideCategory()">←</button>
+                    <h1 class="text-xl font-bold" id="category-title">分类详情</h1>
+                    <div class="w-6"></div>
+                </div>
+                <div class="flex-1 overflow-y-auto p-4" id="category-items">
+                    <!-- 分类事项会动态生成 -->
+                </div>
+            </div>
+
+            <!-- 历史记录界面 -->
+            <div id="history-screen" class="screen absolute inset-0 hidden">
+                <div class="h-14 px-6 flex items-center justify-between border-b border-gray-100">
+                    <button class="text-xl" onclick="hideHistory()">←</button>
+                    <h1 class="text-xl font-bold">历史记录</h1>
+                    <div class="w-6"></div>
+                </div>
+                <div class="flex-1 overflow-y-auto p-4" id="history-list">
+                    <!-- 历史记录会动态生成 -->
+                </div>
+            </div>
+
+            <!-- 编辑界面 -->
+            <div id="edit-screen" class="screen absolute inset-0 hidden bg-white">
+                <div class="h-14 px-6 flex items-center justify-between border-b border-gray-100">
+                    <button class="text-sm text-gray-500" onclick="cancelEdit()">取消</button>
+                    <h1 class="text-lg font-semibold">编辑事项</h1>
+                    <button class="text-sm text-blue-500" onclick="saveEdit()">保存</button>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">内容</label>
+                        <textarea id="edit-content" class="w-full h-24 p-3 border border-gray-300 rounded-lg resize-none" placeholder="输入事项内容..."></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">备注</label>
+                        <textarea id="edit-note" class="w-full h-32 p-3 border border-gray-300 rounded-lg resize-none" placeholder="添加备注信息..."></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">分类</span>
+                        <span class="text-sm text-blue-500" id="edit-category">当前分类</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 提醒设置界面 -->
+            <div id="reminder-screen" class="screen absolute inset-0 hidden bg-white">
+                <div class="h-14 px-6 flex items-center justify-between border-b border-gray-100">
+                    <button class="text-sm text-blue-500" onclick="cancelReminder()">取消</button>
+                    <h1 class="text-lg font-semibold">提醒</h1>
+                    <button class="text-sm text-blue-500" onclick="saveReminder()">保存</button>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4" id="reminder-time-display">18:00</div>
+                        <div class="text-gray-500" id="reminder-item-text">提醒事项</div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-lg">日期</span>
+                            <input type="date" id="reminder-date" class="text-lg border-none bg-transparent" onchange="updateDateTimeDisplay()">
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <span class="text-lg">时间</span>
+                            <input type="time" id="reminder-time" class="text-lg border-none bg-transparent" value="18:00" onchange="updateDateTimeDisplay()">
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <span class="text-lg">重复</span>
+                            <select id="reminder-repeat" class="text-lg border-none bg-transparent text-blue-500">
+                                <option value="none">不重复</option>
+                                <option value="daily">每天</option>
+                                <option value="weekly">每周</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <span class="text-lg">标签</span>
+                            <span class="text-lg text-blue-500" id="reminder-label">行程/待办</span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center space-x-4 pt-4">
+                        <button class="w-12 h-12 rounded-full border-2 border-gray-300" onclick="adjustTime(-1)"></button>
+                        <div class="flex flex-col items-center">
+                            <button class="w-8 h-8 rounded-full border-2 border-gray-300 text-lg font-bold" onclick="adjustTime(1)">+</button>
+                            <div class="h-16 flex items-center">
+                                <div class="w-1 h-12 bg-gray-300 rounded-full"></div>
+                            </div>
+                            <button class="w-8 h-8 rounded-full border-2 border-gray-300 text-lg font-bold" onclick="adjustTime(-1)">−</button>
+                        </div>
+                        <button class="w-12 h-12 rounded-full border-2 border-gray-300" onclick="adjustTime(1)"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = '';
+        let currentCategory = '';
+        let thoughts = [];
+        try {
+            const storedThoughts = localStorage.getItem('thoughts');
+            thoughts = storedThoughts ? JSON.parse(storedThoughts) : [];
+            console.log('Loaded thoughts from localStorage:', thoughts.length, 'items');
+        } catch (error) {
+            console.error('Error loading thoughts from localStorage:', error);
+            thoughts = [];
+        }
+
+        function showScreen(screenId) {
+            console.log('showScreen called with:', screenId);
+            const screens = document.querySelectorAll('.screen');
+            console.log('Found screens:', screens.length);
+            screens.forEach(screen => screen.classList.add('hidden'));
+
+            const targetScreen = document.getElementById(screenId);
+            console.log('Target screen element:', targetScreen);
+            if (targetScreen) {
+                targetScreen.classList.remove('hidden');
+                console.log('Screen', screenId, 'should now be visible');
+            } else {
+                console.error('Screen', screenId, 'not found!');
+            }
+        }
+
+        function startInput() {
+            currentInput = document.getElementById('main-input').value;
+            if (currentInput.trim()) {
+                document.getElementById('inputting-text').textContent = currentInput;
+                showScreen('inputting-screen');
+                // 自动提交，2秒后直接进入分类
+                setTimeout(() => {
+                    completeInput();
+                }, 1500);
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                startInput();
+            }
+        }
+
+        function completeInput() {
+            // 智能分类逻辑
+            const category = categorizeThought(currentInput);
+
+                // 获取所有匹配的分类（多重分类）
+                const categories = categorizeThought(currentInput);
+                const primaryCategory = categories[0]; // 第一个分类作为主要分类
+
+                // 检查是否已经存在相同的未完成项目
+                const existingThought = thoughts.find(t =>
+                    t.content === currentInput &&
+                    !t.completed &&
+                    JSON.stringify(t.categories ? t.categories.sort() : [t.category]) === JSON.stringify(categories.sort())
+                );
+
+                if (existingThought) {
+                    console.log('Duplicate thought found, skipping creation');
+                    return;
+                }
+
+                // 保存想法（包含所有匹配的分类标签）
+                const thought = {
+                    id: Date.now(),
+                    content: currentInput,
+                    category: primaryCategory,
+                    categories: categories, // 保存所有匹配的分类
+                    tags: categories, // 所有匹配的分类都作为标签
+                    note: '',
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+                thoughts.push(thought);
+                localStorage.setItem('thoughts', JSON.stringify(thoughts));
+
+            // 直接返回初始界面并更新显示
+            goBackToInitial();
+        }
+
+        function categorizeThought(content) {
+            const lowerContent = content.toLowerCase();
+            const categories = [];
+
+            // 检查各个分类的关键词
+            const categoryKeywords = {
+                shopping: ['购物', '买', '购买', '消费', '商品', '超市', '商场', '淘宝', '京东'],
+                cleaning: ['清洁', '打扫', '收拾', '整理', '卫生', '扫地', '拖地', '洗衣', '洗碗'],
+                work: ['工作', '会议', '项目', '老板', '客户', '报告', '办公', '公司', '任务'],
+                study: ['学习', '读书', '课程', '考试', '知识', '技能', '培训', '学校', '老师', '看完', '看', '学', '掌握', '搜索', '找', 'cfa', 'CFA'],
+                entertainment: ['娱乐', '游戏', '电影', '音乐', '休闲', '放松', '爱好', '兴趣', '电视剧', '打游戏', '玩', '唱歌'],
+                health: ['健康', '运动', '锻炼', '医生', '医院', '健身', '跑步', '瑜伽', '饮食', '医美', '美容', '超声炮', '水光', '超皮秒', '光子', '护理', '护肤', 'SPA'],
+                creative: ['创意', '想法', '灵感', '创新', '发明', '设计', '构思', '脑洞', '奇思妙想'],
+                social: ['社交', '朋友', '聚会', '约会', '见面', '联系', '微信', '电话', '聊天', '吃饭', '和朋友'],
+                finance: ['财务', '钱', '工资', '收入', '支出', '账单', '投资', '理财', '银行', '房租', '水费', '水电费', '电费', '煤气费', '社保', '医保'],
+                todo: ['待办', '清单', '任务', '计划', '安排', '提醒', '记得', '不要忘记']
+            };
+
+            // 检查每个分类的关键词
+            for (const [category, keywords] of Object.entries(categoryKeywords)) {
+                if (keywords.some(keyword => lowerContent.includes(keyword))) {
+                    categories.push(category);
+                }
+            }
+
+            // 最高优先级：包含"想"字的都归类为奇思妙想
+            if (lowerContent.includes('想') && !categories.includes('creative')) {
+                categories.push('creative');
+            }
+
+            // 优先规则：具体时间必须归类到待办
+            const timePatterns = [
+                /\b(今天|明天|后天|昨天|前天)\b/,
+                /\b(周一|周二|周三|周四|周五|周六|周日|星期一|星期二|星期三|星期四|星期五|星期六|星期天)\b/,
+                /\b(上午|下午|晚上|中午|凌晨|早上)\b/,
+                /\b(\d{1,2}[:：]\d{1,2})\b/,
+                /\b(\d{1,2}月\d{1,2}日|\d{1,2}\/\d{1,2})\b/,
+                /\b(\d{4}年\d{1,2}月\d{1,2}日)\b/
+            ];
+
+            const hasSpecificTime = timePatterns.some(pattern => pattern.test(content));
+            if (hasSpecificTime && !categories.includes('todo')) {
+                categories.push('todo'); // 有具体时间的一定归类到待办
+            }
+
+            // 如果没有匹配任何分类，默认归类到todo
+            if (categories.length === 0) {
+                categories.push('todo');
+            }
+
+            return categories;
+        }
+
+        function getTagsForThought(content, mainCategory) {
+            const lowerContent = content.toLowerCase();
+            const tags = [mainCategory];
+
+            // 为有具体时间的项目添加学习标签（如果不是学习类的话）
+            const timePatterns = [
+                /\b(今天|明天|后天|昨天|前天)\b/,
+                /\b(周一|周二|周三|周四|周五|周六|周日|星期一|星期二|星期三|星期四|星期五|星期六|星期天)\b/,
+                /\b(上午|下午|晚上|中午|凌晨|早上)\b/,
+                /\b(\d{1,2}[:：]\d{1,2})\b/,
+                /\b(\d{1,2}月\d{1,2}日|\d{1,2}\/\d{1,2})\b/,
+                /\b(\d{4}年\d{1,2}月\d{1,2}日)\b/
+            ];
+
+            const hasSpecificTime = timePatterns.some(pattern => pattern.test(content));
+            if (hasSpecificTime && mainCategory === 'todo') {
+                // 检查是否可能是学习相关的时间安排
+                if (lowerContent.includes('课') || lowerContent.includes('学习') || lowerContent.includes('读书') ||
+                    lowerContent.includes('考试') || lowerContent.includes('培训') || lowerContent.includes('学校') ||
+                    lowerContent.includes('老师') || lowerContent.includes('课程')) {
+                    tags.push('study');
+                }
+            }
+
+            // 为财务+待办的项目添加待办标签
+            if ((lowerContent.includes('交') || lowerContent.includes('缴') || lowerContent.includes('付')) &&
+                (lowerContent.includes('电费') || lowerContent.includes('房租') || lowerContent.includes('水费') ||
+                 lowerContent.includes('网费') || lowerContent.includes('物业费'))) {
+                if (!tags.includes('todo')) {
+                    tags.push('todo');
+                }
+            }
+
+            return tags;
+        }
+
+        function selectCategory(category) {
+            currentCategory = category;
+            showCategoryDetails(category);
+        }
+
+        function showCategoryDetails(category) {
+            const categoryNames = {
+                'shopping': '购物',
+                'cleaning': '清洁',
+                'work': '工作',
+                'study': '学习',
+                'entertainment': '娱乐',
+                'health': '健康/护理',
+                'creative': '奇思妙想',
+                'todo': '行程/待办',
+                'social': '社交',
+                'finance': '财务'
+            };
+
+            document.getElementById('category-title').textContent = categoryNames[category];
+
+            // 显示属于这个分类的所有项目（包括通过多重分类匹配的项目）
+            const categoryThoughts = thoughts.filter(t =>
+                (t.category === category || (t.categories && t.categories.includes(category))) && !t.completed
+            );
+            const categoryItems = document.getElementById('category-items');
+
+            if (categoryThoughts.length === 0) {
+                categoryItems.innerHTML = '<div class="text-center text-gray-500 py-8">暂无待完成事项</div>';
+            } else {
+                categoryItems.innerHTML = categoryThoughts.map(thought => {
+                    const tags = thought.categories || [thought.category];
+                    let tagHtml = '';
+                    if (tags.length > 1) {
+                        tagHtml = '<div class="flex flex-wrap gap-1 mt-1">';
+                        tags.forEach(tag => {
+                            const tagNames = {
+                                'shopping': '购物',
+                                'cleaning': '清洁',
+                                'work': '工作',
+                                'study': '学习',
+                                'entertainment': '娱乐',
+                                'health': '健康/护理',
+                                'creative': '奇思妙想',
+                                'todo': '行程/待办',
+                                'social': '社交',
+                                'finance': '财务'
+                            };
+                            const colors = {
+                                '购物': 'bg-green-50 text-green-600',
+                                '清洁': 'bg-blue-50 text-blue-600',
+                                '工作': 'bg-purple-50 text-purple-600',
+                                '学习': 'bg-yellow-50 text-yellow-600',
+                                '娱乐': 'bg-pink-50 text-pink-600',
+                                '健康/护理': 'bg-red-50 text-red-600',
+                                '奇思妙想': 'bg-indigo-50 text-indigo-600',
+                                '行程/待办': 'bg-orange-50 text-orange-600',
+                                '社交': 'bg-teal-50 text-teal-600',
+                                '财务': 'bg-emerald-50 text-emerald-600'
+                            };
+                            const displayName = tagNames[tag] || tag;
+                            tagHtml += `<span class="text-[10px] px-2 py-0.5 ${colors[displayName] || 'bg-gray-50 text-gray-600'} rounded-md">#${displayName}</span>`;
+                        });
+                        tagHtml += '</div>';
+                    }
+
+                    return `
+                        <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg mb-2">
+                            <input type="checkbox" class="w-5 h-5 mt-0.5 text-blue-500" onclick="completeItem('${thought.id}')">
+                            <div class="flex-1">
+                                <div class="text-base text-gray-900">${thought.content}</div>
+                                ${thought.note ? `<div class="text-sm text-gray-600 mt-1 italic">"${thought.note}"</div>` : ''}
+                                ${tagHtml}
+                                <div class="flex items-center space-x-4 mt-2">
+                                    <button class="text-sm text-blue-500" onclick="setReminder('${thought.id}', '${thought.content.replace(/'/g, "\\'")}')">提醒</button>
+                                    <button class="text-sm text-gray-500" onclick="editItem('${thought.id}', '${thought.content.replace(/'/g, "\\'")}')">编辑</button>
+                                    <span class="text-xs text-gray-500">${new Date(thought.createdAt).toLocaleDateString('zh-CN')}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            showScreen('category-screen');
+        }
+
+        function hideCategory() {
+            showScreen('initial-screen');
+            updateCategoryItems(); // 刷新初始界面的分类显示
+        }
+
+        function completeItem(itemId) {
+            // 找到对应的项目并标记为完成
+            const thoughtIndex = thoughts.findIndex(t => t.id == itemId);
+            if (thoughtIndex !== -1) {
+                thoughts[thoughtIndex].completed = true;
+                localStorage.setItem('thoughts', JSON.stringify(thoughts));
+                // 刷新当前分类显示
+                updateCategoryItems();
+
+                // 重新显示当前分类（已完成的会被过滤掉）
+                const currentCategory = document.getElementById('category-title').textContent;
+                const categoryKey = Object.keys({
+                    '购物': 'shopping',
+                    '清洁': 'cleaning',
+                    '工作': 'work',
+                    '学习': 'study',
+                    '娱乐': 'entertainment',
+                    '健康/护理': 'health',
+                    '奇思妙想': 'creative',
+                    '行程/待办': 'todo',
+                    '社交': 'social',
+                    '财务': 'finance'
+                }).find(key => key === currentCategory);
+
+                if (categoryKey) {
+                    const categoryValue = {
+                        '购物': 'shopping',
+                        '清洁': 'cleaning',
+                        '工作': 'work',
+                        '学习': 'study',
+                        '娱乐': 'entertainment',
+                        '健康/护理': 'health',
+                        '奇思妙想': 'creative',
+                        '行程/待办': 'todo',
+                        '社交': 'social',
+                        '财务': 'finance'
+                    }[categoryKey];
+                    showCategoryDetails(categoryValue);
+                }
+            }
+        }
+
+        let currentReminderItem = null;
+
+        function setReminder(itemId, itemContent) {
+            currentReminderItem = { id: itemId, content: itemContent };
+
+            // 设置默认日期为今天
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('reminder-date').value = today;
+
+            // 设置默认时间（如果内容中有时间信息，尝试解析）
+            const timeMatch = itemContent.match(/(\d{1,2})[:：](\d{1,2})/);
+            if (timeMatch) {
+                const hours = timeMatch[1].padStart(2, '0');
+                const minutes = timeMatch[2].padStart(2, '0');
+                document.getElementById('reminder-time').value = `${hours}:${minutes}`;
+                updateDateTimeDisplay();
+            } else {
+                // 默认时间为当前时间后1小时
+                const now = new Date();
+                now.setHours(now.getHours() + 1);
+                const defaultTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                document.getElementById('reminder-time').value = defaultTime;
+                updateDateTimeDisplay();
+            }
+
+            document.getElementById('reminder-item-text').textContent = itemContent;
+            showScreen('reminder-screen');
+        }
+
+        function updateDateTimeDisplay() {
+            const dateValue = document.getElementById('reminder-date').value;
+            const timeValue = document.getElementById('reminder-time').value;
+
+            if (dateValue && timeValue) {
+                const dateTimeString = `${dateValue} ${timeValue}`;
+                document.getElementById('reminder-time-display').textContent = dateTimeString;
+            } else if (timeValue) {
+                document.getElementById('reminder-time-display').textContent = timeValue;
+            }
+        }
+
+        function adjustTime(direction) {
+            const timeInput = document.getElementById('reminder-time');
+            let [hours, minutes] = timeInput.value.split(':').map(Number);
+
+            if (direction > 0) {
+                minutes += 15;
+                if (minutes >= 60) {
+                    minutes = 0;
+                    hours = (hours + 1) % 24;
+                }
+            } else {
+                minutes -= 15;
+                if (minutes < 0) {
+                    minutes = 45;
+                    hours = (hours - 1 + 24) % 24;
+                }
+            }
+
+            const newTime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+            timeInput.value = newTime;
+            updateTimeDisplay();
+        }
+
+        function cancelReminder() {
+            showScreen('category-screen');
+            currentReminderItem = null;
+        }
+
+        async function saveReminder() {
+            if (!currentReminderItem) return;
+
+            const date = document.getElementById('reminder-date').value;
+            const time = document.getElementById('reminder-time').value;
+            const repeat = document.getElementById('reminder-repeat').value;
+
+            // 验证日期和时间
+            if (!date || !time) {
+                alert('请选择提醒日期和时间');
+                return;
+            }
+
+            // 创建提醒对象
+            const reminder = {
+                id: currentReminderItem.id,
+                content: currentReminderItem.content,
+                date: date,
+                time: time,
+                repeat: repeat,
+                enabled: true,
+                createdAt: new Date().toISOString()
+            };
+
+            // 保存到本地存储
+            const reminders = JSON.parse(localStorage.getItem('reminders') || '[]');
+            const existingIndex = reminders.findIndex(r => r.id === reminder.id);
+
+            if (existingIndex !== -1) {
+                reminders[existingIndex] = reminder;
+            } else {
+                reminders.push(reminder);
+            }
+
+            localStorage.setItem('reminders', JSON.stringify(reminders));
+
+            // 请求通知权限并设置提醒
+            await requestNotificationPermission();
+            if (Notification.permission === 'granted') {
+                scheduleNotification(reminder);
+                alert('提醒已设置！到时间会自动弹出通知。');
+            } else {
+                alert('需要允许通知权限才能使用提醒功能。请在浏览器设置中启用通知。');
+            }
+
+            showScreen('category-screen');
+            currentReminderItem = null;
+        }
+
+        async function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                alert('您的浏览器不支持通知功能');
+                return;
+            }
+
+            if (Notification.permission === 'granted') {
+                return;
+            }
+
+            if (Notification.permission !== 'denied') {
+                const permission = await Notification.requestPermission();
+                if (permission === 'granted') {
+                    console.log('通知权限已获取');
+                }
+            }
+        }
+
+        function scheduleNotification(reminder) {
+            const now = new Date();
+
+            let reminderTime;
+
+            if (reminder.date && reminder.time) {
+                // 如果有日期和时间，使用完整的日期时间
+                const [year, month, day] = reminder.date.split('-').map(Number);
+                const [hours, minutes] = reminder.time.split(':').map(Number);
+                reminderTime = new Date(year, month - 1, day, hours, minutes);
+            } else if (reminder.time) {
+                // 只有时间，使用今天的指定时间
+                const [hours, minutes] = reminder.time.split(':').map(Number);
+                reminderTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes);
+
+                // 如果时间已过，设置为明天
+                if (reminderTime <= now) {
+                    reminderTime.setDate(reminderTime.getDate() + 1);
+                }
+            } else {
+                console.error('No time specified for reminder');
+                return;
+            }
+
+            const delay = reminderTime.getTime() - now.getTime();
+
+            // 如果计算出的时间已经过去，可能是日期错误
+            if (delay < 0) {
+                console.log('Reminder time is in the past, skipping');
+                return;
+            }
+
+            setTimeout(async () => {
+                try {
+                    // 首先尝试使用Service Worker发送通知（更可靠）
+                    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                        navigator.serviceWorker.controller.postMessage({
+                            type: 'SHOW_NOTIFICATION',
+                            reminder: reminder
+                        });
+                    } else {
+                        // 回退到直接创建通知
+                        const notification = new Notification('🔔 思维分类器提醒', {
+                            body: reminder.content,
+                            icon: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMzIiIGZpbGw9IiMwMDdBRkYiLz4KPHBhdGggZD0iTTMyIDIwQzI4IDIwIDI1IDIzIDI1IDI3VjM5QzI1IDQwIDI2IDQxIDI3IDQxSDIxQzIyIDQxIDIzIDQwIDIzIDM5VjI3QzIzIDIzIDIwIDIwIDMyIDIwWiIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMzIgNDJDNDIgNDIgNDIgMzggMzggMzgiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K',
+                            badge: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiMwMDdBRkYiLz4KPHBhdGggZD0iTTE2IDEwQzEzIDEwIDExIDEyIDExIDE1VjIwQzExIDIxIDEyIDIyIDEzIDIySDE5QzIwIDIyIDIxIDIxIDIxIDIwVjE1QzIxIDEyIDE5IDEwIDE2IDEwWiIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTYgMjFDMTggMjEgMTggMTkgMTYgMTkiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K',
+                            tag: `reminder-${reminder.id}`,
+                            requireInteraction: true, // 保持通知显示直到用户交互
+                            silent: false, // 允许声音
+                            renotify: true, // 允许重复通知
+                            timestamp: Date.now()
+                        });
+
+                        // 添加通知点击事件
+                        notification.onclick = function() {
+                            window.focus();
+                            notification.close();
+                        };
+                    }
+
+                    // 播放声音提醒
+                    playReminderSound();
+
+                    // 触发设备振动（如果支持）
+                    if ('vibrate' in navigator) {
+                        navigator.vibrate([200, 100, 200, 100, 200]);
+                    }
+
+                    // 显示屏幕提醒（即使在锁屏状态下）
+                    showScreenReminder(reminder);
+
+                } catch (error) {
+                    console.error('通知发送失败:', error);
+                }
+
+                // 如果是重复提醒，重新调度
+                if (reminder.repeat === 'daily') {
+                    // 每天重复：在当前时间基础上加1天
+                    const nextReminder = {
+                        ...reminder,
+                        date: new Date(reminderTime.getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+                    };
+                    setTimeout(() => scheduleNotification(nextReminder), 1000); // 1秒后重新调度，避免立即重复
+                } else if (reminder.repeat === 'weekly') {
+                    // 每周重复：在当前时间基础上加7天
+                    const nextReminder = {
+                        ...reminder,
+                        date: new Date(reminderTime.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+                    };
+                    setTimeout(() => scheduleNotification(nextReminder), 1000);
+                }
+
+            }, delay);
+        }
+
+        function playReminderSound() {
+            try {
+                // 创建音频上下文
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                // 设置音调和音量 - 更明显的提醒音
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime); // 800Hz
+                oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.1); // 升调
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.2); // 降调
+
+                gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.8);
+            } catch (e) {
+                // 如果Web Audio API不可用，使用HTML5 Audio
+                try {
+                    const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+H0uGUXCzqB0fHOh1MJLXDM6N2gZhcLNoHN8c6HUwktcMzp3aBmFws2gc3x');
+                    audio.volume = 0.5;
+                    audio.play().catch(e => console.log('Audio play failed:', e));
+                } catch (e) {
+                    console.log('All audio methods failed');
+                }
+            }
+        }
+
+        function showScreenReminder(reminder) {
+            // 创建全屏提醒覆盖层，确保在锁屏状态下也能看到
+            const reminderOverlay = document.createElement('div');
+            reminderOverlay.id = 'screen-reminder-overlay';
+            reminderOverlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: rgba(0, 122, 255, 0.95);
+                color: white;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                z-index: 9999;
+                font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+                animation: reminderPulse 0.5s ease-in-out;
+            `;
+
+            reminderOverlay.innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <div style="font-size: 48px; margin-bottom: 20px;">🔔</div>
+                    <div style="font-size: 24px; font-weight: bold; margin-bottom: 10px;">提醒</div>
+                    <div style="font-size: 18px; margin-bottom: 30px;">${reminder.content}</div>
+                    <div style="font-size: 14px; opacity: 0.8;">${reminder.time}</div>
+                </div>
+                <button onclick="dismissScreenReminder()" style="
+                    position: absolute;
+                    bottom: 50px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: white;
+                    color: #007AFF;
+                    border: none;
+                    padding: 15px 30px;
+                    border-radius: 25px;
+                    font-size: 16px;
+                    font-weight: bold;
+                    cursor: pointer;
+                ">知道了</button>
+            `;
+
+            // 添加脉冲动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes reminderPulse {
+                    0% { transform: scale(0.8); opacity: 0; }
+                    50% { transform: scale(1.05); }
+                    100% { transform: scale(1); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+
+            document.body.appendChild(reminderOverlay);
+
+            // 自动消失（30秒后）
+            setTimeout(() => {
+                dismissScreenReminder();
+            }, 30000);
+        }
+
+        function dismissScreenReminder() {
+            const overlay = document.getElementById('screen-reminder-overlay');
+            if (overlay) {
+                overlay.style.animation = 'reminderFadeOut 0.3s ease-out';
+                setTimeout(() => {
+                    if (overlay.parentNode) {
+                        overlay.parentNode.removeChild(overlay);
+                    }
+                }, 300);
+            }
+        }
+
+        let currentEditItem = null;
+
+        function editItem(itemId, itemContent) {
+            // 直接查找项目
+            const thought = thoughts.find(t => t.id == itemId || String(t.id) === String(itemId));
+
+            if (!thought) {
+                console.error('Thought not found for id:', itemId);
+                return;
+            }
+
+            currentEditItem = thought;
+            document.getElementById('edit-content').value = thought.content;
+            document.getElementById('edit-note').value = thought.note || '';
+
+            const categoryNames = {
+                'shopping': '购物',
+                'cleaning': '清洁',
+                'work': '工作',
+                'study': '学习',
+                'entertainment': '娱乐',
+                'health': '健康/护理',
+                'creative': '奇思妙想',
+                'todo': '行程/待办',
+                'social': '社交',
+                'finance': '财务'
+            };
+
+            document.getElementById('edit-category').textContent = categoryNames[thought.category] || thought.category;
+            showScreen('edit-screen');
+        }
+
+        function cancelEdit() {
+            showScreen('category-screen');
+            currentEditItem = null;
+        }
+
+        function saveEdit() {
+            console.log('saveEdit called, currentEditItem:', currentEditItem);
+            if (!currentEditItem) {
+                console.error('No currentEditItem set!');
+                return;
+            }
+
+            const newContent = document.getElementById('edit-content').value.trim();
+            const newNote = document.getElementById('edit-note').value.trim();
+            console.log('New content:', newContent, 'New note:', newNote);
+
+            if (!newContent) {
+                alert('内容不能为空');
+                return;
+            }
+
+            console.log('Saving edit:', { oldContent: currentEditItem.content, newContent, newNote });
+
+            // 直接在thoughts数组中找到并更新项目
+            const thoughtIndex = thoughts.findIndex(t => t.id === currentEditItem.id);
+            if (thoughtIndex !== -1) {
+                thoughts[thoughtIndex].content = newContent;
+                thoughts[thoughtIndex].note = newNote;
+                console.log('Updated thoughts array item at index:', thoughtIndex);
+            } else {
+                console.error('Could not find item in thoughts array');
+            }
+
+            console.log('Updated item:', currentEditItem);
+
+            // 保存到本地存储
+            localStorage.setItem('thoughts', JSON.stringify(thoughts));
+            console.log('Saved to localStorage, current thoughts:', thoughts);
+
+            // 重新显示分类详情
+            const categoryNames = {
+                '购物': 'shopping',
+                '清洁': 'cleaning',
+                '工作': 'work',
+                '学习': 'study',
+                '娱乐': 'entertainment',
+                '健康/护理': 'health',
+                '奇思妙想': 'creative',
+                '行程/待办': 'todo',
+                '社交': 'social',
+                '财务': 'finance'
+            };
+
+            const currentCategoryTitle = document.getElementById('category-title').textContent;
+            console.log('Current category title:', currentCategoryTitle);
+            const categoryKey = categoryNames[currentCategoryTitle];
+
+            if (categoryKey) {
+                console.log('Refreshing category details for:', categoryKey);
+                showCategoryDetails(categoryKey);
+                updateCategoryItems();
+                console.log('Category details refreshed successfully');
+            } else {
+                console.error('Could not find category key for title:', currentCategoryTitle);
+                console.log('Available category names:', Object.keys(categoryNames));
+            }
+
+            currentEditItem = null;
+            showScreen('category-screen');
+            console.log('Edit save process completed');
+        }
+
+        // 注册Service Worker
+        async function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                try {
+                    const registration = await navigator.serviceWorker.register('/sw.js');
+                    console.log('Service Worker registered:', registration);
+                } catch (error) {
+                    console.log('Service Worker registration failed:', error);
+                }
+            }
+        }
+
+        // 确保数据正确加载
+        function ensureDataLoaded() {
+            try {
+                const storedThoughts = localStorage.getItem('thoughts');
+                thoughts = storedThoughts ? JSON.parse(storedThoughts) : [];
+                // 去重处理，避免重复项目
+                const uniqueThoughts = [];
+                const seenIds = new Set();
+                thoughts.forEach(thought => {
+                    if (!seenIds.has(thought.id)) {
+                        seenIds.add(thought.id);
+                        uniqueThoughts.push(thought);
+                    }
+                });
+                thoughts = uniqueThoughts;
+                console.log('Data loaded and deduplicated:', thoughts.length, 'unique thoughts');
+                return true;
+            } catch (error) {
+                console.error('Error loading data:', error);
+                thoughts = [];
+                return false;
+            }
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('Page loaded, initializing...');
+
+            // 确保数据加载
+            ensureDataLoaded();
+
+            showScreen('initial-screen');
+            updateCategoryItems();
+
+            // 添加按钮事件监听器
+            setupButtonListeners();
+
+            // 注册Service Worker
+            await registerServiceWorker();
+
+            // 请求通知权限（用户体验优化）
+            await requestNotificationPermission();
+
+            // 初始化提醒功能
+            const reminders = JSON.parse(localStorage.getItem('reminders') || '[]');
+            reminders.forEach(reminder => {
+                if (reminder.enabled) {
+                    scheduleNotification(reminder);
+                }
+            });
+
+            console.log('Initialization complete');
+        });
+
+        // 页面获得焦点时重新初始化提醒（处理页面刷新或重新打开的情况）
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                console.log('Page became visible, reloading data...');
+                ensureDataLoaded();
+                updateCategoryItems();
+
+                // 页面变为可见时，重新检查和调度提醒
+                const reminders = JSON.parse(localStorage.getItem('reminders') || '[]');
+                reminders.forEach(reminder => {
+                    if (reminder.enabled) {
+                        scheduleNotification(reminder);
+                    }
+                });
+            }
+        });
+
+        function setupButtonListeners() {
+            // 使用事件委托来处理动态生成的按钮
+            document.addEventListener('click', function(e) {
+                const target = e.target;
+
+                // 由于改回了直接onclick，这里不再需要事件委托处理
+            });
+        }
+
+        // 页面获得焦点时重新初始化提醒（处理页面刷新或重新打开的情况）
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                // 页面变为可见时，重新检查和调度提醒
+                const reminders = JSON.parse(localStorage.getItem('reminders') || '[]');
+                reminders.forEach(reminder => {
+                    if (reminder.enabled) {
+                        scheduleNotification(reminder);
+                    }
+                });
+            }
+        });
+
+        function goBackToInitial() {
+            showScreen('initial-screen');
+            document.getElementById('main-input').value = '';
+            currentInput = '';
+            updateCategoryItems();
+        }
+
+        function updateCategoryItems() {
+            const categories = ['shopping', 'cleaning', 'work', 'study', 'entertainment', 'health', 'creative', 'todo', 'social', 'finance'];
+            categories.forEach(category => {
+                // 显示属于这个分类的所有项目（包括通过多重分类匹配的项目）
+                const categoryThoughts = thoughts.filter(t =>
+                    (t.category === category || (t.categories && t.categories.includes(category))) && !t.completed
+                );
+                const itemsElement = document.getElementById(`${category}-items`);
+
+                if (itemsElement) {
+                    if (categoryThoughts.length === 0) {
+                        itemsElement.innerHTML = '<div class="text-xs text-gray-400">暂无内容</div>';
+                    } else {
+                        // 显示最近的2-3个项目
+                        const recentItems = categoryThoughts.slice(-2);
+                        itemsElement.innerHTML = recentItems.map(thought => `
+                            <div class="text-xs text-gray-600 truncate max-w-full" title="${thought.content}">
+                                • ${thought.content.length > 12 ? thought.content.substring(0, 12) + '...' : thought.content}
+                            </div>
+                        `).join('');
+                    }
+                }
+            });
+        }
+
+        function showResults(category) {
+            const categoryNames = {
+                'shopping': '购物',
+                'cleaning': '清洁',
+                'work': '工作',
+                'study': '学习',
+                'entertainment': '娱乐',
+                'health': '健康/护理',
+                'creative': '奇思妙想',
+                'todo': '行程',
+                'social': '社交',
+                'finance': '财务'
+            };
+
+            document.getElementById('results-title').textContent = categoryNames[category] || '搜索后界面';
+
+            const categoryThoughts = thoughts.filter(t => t.category === category);
+            const resultsList = document.getElementById('results-list');
+
+            if (categoryThoughts.length === 0) {
+                // 显示示例数据
+                const currentCategoryName = categoryNames[category] || '搜索后界面';
+                const exampleTags = {
+                    'shopping': ['购物'],
+                    'cleaning': ['清洁'],
+                    'work': ['工作'],
+                    'study': ['学习', '行程'],
+                    'entertainment': ['娱乐'],
+                    'health': ['健康/护理'],
+                    'creative': ['奇思妙想'],
+                    'todo': ['行程'],
+                    'social': ['社交'],
+                    'finance': ['财务', '行程']
+                };
+
+                const tags = exampleTags[category] || ['思维', '分类'];
+                const tagHtml = tags.map(tag => {
+                    const tagNames = {
+                        '购物': 'shopping',
+                        '清洁': 'cleaning',
+                        '工作': 'work',
+                        '学习': 'study',
+                        '娱乐': 'entertainment',
+                        '健康': 'health',
+                        '奇思妙想': 'creative',
+                        '待办': 'todo',
+                        '社交': 'social',
+                        '财务': 'finance',
+                        '思维': 'creative',
+                        '分类': 'todo'
+                    };
+                    const colors = {
+                        '购物': 'bg-green-50 text-green-600',
+                        '清洁': 'bg-blue-50 text-blue-600',
+                        '工作': 'bg-purple-50 text-purple-600',
+                        '学习': 'bg-yellow-50 text-yellow-600',
+                        '娱乐': 'bg-pink-50 text-pink-600',
+                        '健康/护理': 'bg-red-50 text-red-600',
+                        '奇思妙想': 'bg-indigo-50 text-indigo-600',
+                        '行程': 'bg-orange-50 text-orange-600',
+                        '社交': 'bg-teal-50 text-teal-600',
+                        '财务': 'bg-emerald-50 text-emerald-600'
+                    };
+                    const categoryKey = tagNames[tag] || 'creative';
+                    return `<span class="text-[10px] px-2 py-0.5 ${colors[categoryKey] || 'bg-gray-50 text-gray-600'} rounded-md">#${tag}</span>`;
+                }).join(' ');
+
+                resultsList.innerHTML = `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-start space-x-4">
+                        <div class="mt-1 w-6 h-6 border-2 border-gray-300 rounded-md flex-shrink-0"></div>
+                        <div class="flex-grow space-y-1">
+                            <h4 class="font-bold text-gray-900">${currentCategoryName}示例 01</h4>
+                            <p class="text-xs text-gray-500">内容：这是${currentCategoryName}分类的示例项目</p>
+                            <div class="flex flex-wrap gap-1 pt-1">
+                                ${tagHtml}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50/50 p-4 rounded-2xl shadow-sm border border-blue-200 flex items-start space-x-4">
+                        <div class="mt-1 w-6 h-6 bg-blue-500 rounded-md flex items-center justify-center flex-shrink-0">
+                            <span class="text-white text-xs">✓</span>
+                        </div>
+                        <div class="flex-grow space-y-1">
+                            <h4 class="font-bold text-blue-900">${currentCategoryName}项目示例</h4>
+                            <p class="text-xs text-blue-700/70">内容：包含具体分类和状态信息</p>
+                            <div class="flex flex-wrap gap-1 pt-1">
+                                ${tagHtml}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-start space-x-4 opacity-70">
+                        <div class="mt-1 w-6 h-6 border-2 border-gray-300 rounded-md flex-shrink-0"></div>
+                        <div class="flex-grow space-y-1">
+                            <h4 class="font-bold text-gray-900">${currentCategoryName}样式示例</h4>
+                            <p class="text-xs text-gray-500">内容：展示${currentCategoryName}分类的界面样式</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 显示实际数据
+                resultsList.innerHTML = categoryThoughts.map((thought, index) => {
+                    const tags = thought.categories || [thought.category];
+                    const tagHtml = tags.map(tag => {
+                        const tagNames = {
+                            'shopping': '购物',
+                            'cleaning': '清洁',
+                            'work': '工作',
+                            'study': '学习',
+                            'entertainment': '娱乐',
+                            'health': '健康',
+                            'creative': '奇思妙想',
+                            'todo': '待办',
+                            'social': '社交',
+                            'finance': '财务'
+                        };
+                        const colors = {
+                            'shopping': 'bg-green-50 text-green-600',
+                            'cleaning': 'bg-blue-50 text-blue-600',
+                            'work': 'bg-purple-50 text-purple-600',
+                            'study': 'bg-yellow-50 text-yellow-600',
+                            'entertainment': 'bg-pink-50 text-pink-600',
+                            'health': 'bg-red-50 text-red-600',
+                            'creative': 'bg-indigo-50 text-indigo-600',
+                            'todo': 'bg-orange-50 text-orange-600',
+                            'social': 'bg-teal-50 text-teal-600',
+                            'finance': 'bg-emerald-50 text-emerald-600'
+                        };
+                        return `<span class="text-[10px] px-2 py-0.5 ${colors[tag] || 'bg-gray-50 text-gray-600'} rounded-md">#${tagNames[tag] || tag}</span>`;
+                    }).join(' ');
+
+                    return `
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-start space-x-4">
+                            <div class="mt-1 w-6 h-6 border-2 border-gray-300 rounded-md flex-shrink-0 ${index === 1 ? 'bg-blue-500' : ''}">
+                                ${index === 1 ? '<span class="text-white text-xs">✓</span>' : ''}
+                            </div>
+                            <div class="flex-grow space-y-1">
+                                <h4 class="font-bold text-gray-900">${thought.content}</h4>
+                                <p class="text-xs text-gray-500">内容：${thought.content}</p>
+                                <div class="flex flex-wrap gap-1 pt-1">
+                                    ${tagHtml}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            showScreen('results-screen');
+        }
+
+        // 数据已在上面的DOMContentLoaded事件中初始化
+
+        function showHistory() {
+            const historyList = document.getElementById('history-list');
+
+            // 按时间倒序排列（最新的在前面）
+            const sortedThoughts = [...thoughts].sort((a, b) =>
+                new Date(b.createdAt) - new Date(a.createdAt)
+            );
+
+            if (sortedThoughts.length === 0) {
+                historyList.innerHTML = '<div class="text-center text-gray-500 py-8">暂无历史记录</div>';
+            } else {
+                historyList.innerHTML = sortedThoughts.map(thought => {
+                    const date = new Date(thought.createdAt);
+                    const formattedDate = date.getFullYear() + '年' +
+                                        (date.getMonth() + 1) + '月' +
+                                        date.getDate() + '日';
+
+                    return `
+                        <div class="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                            <div class="text-sm text-gray-600 mb-2">${formattedDate}</div>
+                            <div class="text-base text-gray-900">${thought.content}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            showScreen('history-screen');
+        }
+
+        function hideHistory() {
+            showScreen('initial-screen');
+        }
+
+        // 添加返回初始界面的功能
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                // 如果在历史界面，先返回初始界面
+                if (!document.getElementById('history-screen').classList.contains('hidden')) {
+                    hideHistory();
+                } else {
+                    goBackToInitial();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
